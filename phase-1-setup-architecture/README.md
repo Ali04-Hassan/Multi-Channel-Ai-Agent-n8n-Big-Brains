@@ -5,7 +5,7 @@ Part of the **Multi-channel AI Agent** project (n8n) built during the Big Brains
 ## Phase 1: n8n Setup and Multi-channel Architecture
 
 ### Objective
-Set up n8n and design the architecture that connects multiple communication channels to one centralized AI system.
+Set up n8n and design the architecture that connects multiple communication channels to one centralized AI system using n8n.
 
 ### Fictional Business: EduNova Academy
 An online education platform offering programming, AI and automation courses.
