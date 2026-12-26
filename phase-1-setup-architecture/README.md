@@ -1,4 +1,4 @@
-# Phase 1 & 2: Foundation, Architecture and Message Collection
+# Phase 1 & 2: Foundation, Architecture and Message Collection usnig n8n
 
 Part of the **Multi-channel AI Agent** project (n8n) built during the Big Brains AI Automation Internship.
 
