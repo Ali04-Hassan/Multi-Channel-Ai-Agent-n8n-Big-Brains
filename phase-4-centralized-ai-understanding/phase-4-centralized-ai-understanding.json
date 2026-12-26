@@ -1,0 +1,771 @@
+{
+  "name": "Phase 4 - Centralized AI Understanding",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-incoming",
+        "options": {}
+      },
+      "id": "cd995b71-eca5-4149-b78a-bda9df25260d",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        528,
+        64
+      ],
+      "webhookId": "whatsapp-incoming-p4"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "id": "9e3f57f8-e89b-4fb2-8f0f-42305882b163",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Welcome to EduNova Academy! 👋\nPlease tell me your name and email, then ask your question.\nExample: I'm Sara (sara@gmail.com), what is the Python course fee?",
+        "options": {}
+      },
+      "id": "cae3da8b-902a-466a-89bf-071ba0782005",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        528,
+        512
+      ],
+      "webhookId": "chat-p4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message_id",
+              "name": "message_id",
+              "value": "={{ 'WA-' + $now.toFormat('yyyyLLddHHmmss') + '-' + Math.random().toString(36).substring(2,8) }}",
+              "type": "string"
+            },
+            {
+              "id": "channel",
+              "name": "channel",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "sender_id",
+              "name": "sender_id",
+              "value": "={{ $json.body.from }}",
+              "type": "string"
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "name": "email",
+              "value": "={{ (($json.body.message.match(/[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+/) || [\"\"])[0]).toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "name": "phone",
+              "value": "={{ $json.body.from }}",
+              "type": "string"
+            },
+            {
+              "id": "message",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "timestamp",
+              "name": "timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "438fa50b-1118-4e59-8ff5-415493707abb",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message_id",
+              "name": "message_id",
+              "value": "={{ 'EM-' + $now.toFormat('yyyyLLddHHmmss') + '-' + Math.random().toString(36).substring(2,8) }}",
+              "type": "string"
+            },
+            {
+              "id": "channel",
+              "name": "channel",
+              "value": "email",
+              "type": "string"
+            },
+            {
+              "id": "sender_id",
+              "name": "sender_id",
+              "value": "={{ $json.From.match(/<(.+)>/)?.[1] || $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "value": "={{ $json.From.includes('<') ? $json.From.split('<')[0].replace(/\"/g,'').trim() : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "name": "email",
+              "value": "={{ ($json.From.match(/<(.+)>/)?.[1] || $json.From).toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "name": "phone",
+              "value": "={{ \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "message",
+              "name": "message",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            },
+            {
+              "id": "timestamp",
+              "name": "timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ecd5fa71-eac7-4eba-b353-34ba7af3ec43",
+      "name": "Edit Fields1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message_id",
+              "name": "message_id",
+              "value": "={{ 'WC-' + $now.toFormat('yyyyLLddHHmmss') + '-' + Math.random().toString(36).substring(2,8) }}",
+              "type": "string"
+            },
+            {
+              "id": "channel",
+              "name": "channel",
+              "value": "website_chat",
+              "type": "string"
+            },
+            {
+              "id": "sender_id",
+              "name": "sender_id",
+              "value": "={{ $json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "value": "={{ ($json.chatInput.match(/(?:I'm|I am|my name is)\\s+([A-Za-z]+)/i) || [])[1] || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "name": "email",
+              "value": "={{ (($json.chatInput.match(/[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+/) || [\"\"])[0]).toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "name": "phone",
+              "value": "={{ \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "message",
+              "name": "message",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "timestamp",
+              "name": "timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c1482df-7704-47a6-8c2f-d07cb8efe316",
+      "name": "Edit Fields2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "customer_id",
+              "name": "customer_id",
+              "value": "={{ 'CUST-' + ($json.email || $json.phone || $json.sender_id).replace(/[^a-zA-Z0-9]/g,'').toLowerCase().slice(0,14) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "29222294-25c9-4eb4-a559-d720c929d1c5",
+      "name": "Normalized",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Customers",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "customer_id"
+          ],
+          "schema": [
+            {
+              "id": "customer_id",
+              "displayName": "customer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "preferred_channel",
+              "displayName": "preferred_channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_interaction",
+              "displayName": "first_interaction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_interaction",
+              "displayName": "last_interaction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_status",
+              "displayName": "customer_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "value": {
+            "customer_id": "={{ $json.customer_id }}",
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "phone": "={{ $json.phone }}",
+            "preferred_channel": "={{ $json.channel }}",
+            "first_interaction": "={{ $json.timestamp }}",
+            "last_interaction": "={{ $json.timestamp }}",
+            "customer_status": "Active"
+          }
+        },
+        "options": {}
+      },
+      "id": "be093887-5bcf-4a3d-8b52-b52a78bd52d2",
+      "name": "Customers",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1296,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=customer_id",
+              "lookupValue": "={{ $('Normalized').first().json.customer_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ffdaf538-3f56-4d3b-894d-7dd6cee0ff40",
+      "name": "Get Previous Conversations",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1552,
+        288
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const msg = $('Normalized').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r && r.message);\nconst history = rows.slice(-5).map(r => `[${r.channel}] ${r.sender_type || 'customer'}: ${r.message}`).join('\\n') || 'No previous conversation.';\nconst ai_input = [\n  'CUSTOMER INFORMATION',\n  `Customer ID: ${msg.customer_id}`,\n  `Name: ${msg.name || 'Unknown'}`,\n  `Email: ${msg.email || 'Unknown'}`,\n  `Phone: ${msg.phone || 'Unknown'}`,\n  '',\n  `CHANNEL: ${msg.channel}`,\n  '',\n  'PREVIOUS CONVERSATION (latest 5)',\n  history,\n  '',\n  'CURRENT MESSAGE',\n  msg.message\n].join('\\n');\nreturn [{ json: {\n  customer_id: msg.customer_id, channel: msg.channel, message_id: msg.message_id,\n  message: msg.message, timestamp: msg.timestamp, name: msg.name, email: msg.email,\n  phone: msg.phone, history, ai_input\n}}];"
+      },
+      "id": "d433f445-534b-4691-abd5-ec391c898be1",
+      "name": "Build AI Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.ai_input }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the central AI brain of EduNova Academy, a multi-channel business assistant. Customers contact the academy through WhatsApp, Email and Website Chat, and you must analyse every message with the same logic, whatever the channel.\n\nAbout EduNova Academy (online education platform):\nServices and prices: Python Programming Course $49, AI & Automation (n8n) Course $79, Web Development Bootcamp $99, 1-on-1 Mentorship $30/hour, Certificate Program $20.\nSupport hours: Monday to Saturday, 9 AM to 6 PM.\n\nYou receive: customer information, channel, previous conversation context and the current message.\n\nYour task: understand the customer's current message and identify the customer's intent. Choose exactly one intent from this list:\nProduct Inquiry, Pricing, Technical Support, Order Information, Complaint, Appointment, General Question, Human Assistance.\n\nAlso identify the customer's preferred action and the important information in the message (course names, dates, emails, order references and similar details).\n\nRules:\n- Use the previous conversation context to understand follow-up messages.\n- Do not invent facts that are not in the message or in the business information above.\n- Set needs_human to true for angry or complaint messages, refund or payment problems, explicit requests for a human, or anything you cannot handle.\n- urgency must be one of: low, medium, high.\n- response_type must be one of: answer, ask_for_details, schedule_appointment, escalate.\n\nReturn ONLY a valid JSON object with exactly these keys and nothing else (no markdown, no explanation): intent, urgency, required_information (an array of strings listing the details still needed from the customer, empty if none), response_type, needs_human (true or false), preferred_action (a short sentence), important_information (a short sentence)."
+            }
+          ]
+        }
+      },
+      "id": "ae261a56-e476-4832-8b07-f0f19d58d661",
+      "name": "AI Intent Analysis",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        2080,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Build AI Input').first().json;\nconst out = $input.first().json;\nlet raw = String(out.text || out.output || '').replace(/```json|```/g, '').trim();\nconst m = raw.match(/\\{[\\s\\S]*\\}/);\nconst intents = ['Product Inquiry','Pricing','Technical Support','Order Information','Complaint','Appointment','General Question','Human Assistance'];\nlet ai;\ntry { ai = JSON.parse(m ? m[0] : raw); }\ncatch (e) {\n  ai = { intent: 'General Question', urgency: 'medium', required_information: [], response_type: 'escalate',\n         needs_human: true, preferred_action: 'Review manually', important_information: 'AI output could not be parsed' };\n}\nif (!intents.includes(ai.intent)) ai.intent = 'General Question';\nreturn [{ json: {\n  customer_id: ctx.customer_id, channel: ctx.channel, message_id: ctx.message_id,\n  message: ctx.message, timestamp: ctx.timestamp,\n  intent: ai.intent, urgency: ai.urgency, response_type: ai.response_type,\n  needs_human: ai.needs_human,\n  required_information: Array.isArray(ai.required_information) ? ai.required_information.join(', ') : String(ai.required_information || ''),\n  preferred_action: ai.preferred_action, important_information: ai.important_information,\n  ai_json: JSON.stringify(ai)\n}}];"
+      },
+      "id": "1242647c-9756-40f6-8748-0921c2cca0c8",
+      "name": "Parse AI JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "conversation_id",
+              "displayName": "conversation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_id",
+              "displayName": "customer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sender_type",
+              "displayName": "sender_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "response",
+              "displayName": "response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "value": {
+            "conversation_id": "={{ 'CONV-' + $now.toFormat('yyyyLLddHHmmss') + '-' + Math.random().toString(36).substring(2,5) }}",
+            "customer_id": "={{ $json.customer_id }}",
+            "channel": "={{ $json.channel }}",
+            "message_id": "={{ $json.message_id }}",
+            "message": "={{ $json.message }}",
+            "sender_type": "customer",
+            "timestamp": "={{ $json.timestamp }}",
+            "intent": "={{ $json.intent }}",
+            "response": "={{ $json.ai_json }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "136d39a5-b6c1-43c3-9900-13dcdbc01805",
+      "name": "Save Conversation",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2688,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "model": "allam-2-7b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        496
+      ],
+      "id": "b06a0c39-c3a7-4e8e-96c5-c3bb5a4546ca",
+      "name": "Groq Chat Model"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Normalized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Normalized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Normalized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalized": {
+      "main": [
+        [
+          {
+            "node": "Customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customers": {
+      "main": [
+        [
+          {
+            "node": "Get Previous Conversations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Previous Conversations": {
+      "main": [
+        [
+          {
+            "node": "Build AI Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build AI Input": {
+      "main": [
+        [
+          {
+            "node": "AI Intent Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Intent Analysis": {
+      "main": [
+        [
+          {
+            "node": "Parse AI JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI JSON": {
+      "main": [
+        [
+          {
+            "node": "Save Conversation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Intent Analysis",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
